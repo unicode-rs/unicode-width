@@ -235,6 +235,20 @@ impl UnicodeWidthChar for char {
 }
 
 /// Methods for determining displayed width of Unicode strings.
+///
+/// Unlike [UnicodeWidthChar], the string methods count control characters
+/// as one column each by default. A CRLF pair counts as a single column,
+/// and tab characters are not expanded to tab stops.
+///
+/// This intentionally does not model actual terminal cursor movement.
+///
+/// ```
+/// use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
+///
+/// assert_eq!('\t'.width(), None);
+/// assert_eq!("a\tb".width(), 3);
+/// assert_eq!("\r\n".width(), 1);
+/// ```
 pub trait UnicodeWidthStr: private::Sealed {
     /// Returns the string's displayed width in columns.
     ///
