@@ -231,6 +231,30 @@ fn test_text_presentation() {
 }
 
 #[test]
+fn test_stacked_variation_selectors_before_ligature() {
+    // Stacked variation selectors should clear earlier variation-selector bits even when
+    // preserving ligature-transparent script state.
+    assert_width!("⌚\u{FE01}\u{FE0E}\u{1780}", 3, 3);
+    assert_width!("⌚\u{FE01}\u{FE0E}A", 3, 3);
+    assert_width!("’\u{FE0E}\u{FE01}\u{1780}", 2, 3);
+    assert_width!("’\u{FE0E}\u{FE01}A", 2, 3);
+    assert_width!("’\u{FE0F}\u{FE01}\u{1780}", 2, 3);
+    assert_width!("’\u{FE0F}\u{FE01}A", 2, 3);
+    assert_width!("’\u{FE0F}\u{FE00}\u{1780}", 2, 3);
+    assert_width!("’\u{FE0F}\u{FE00}A", 2, 3);
+    assert_width!("#\u{FE0E}\u{FE0F}\u{1780}", 2, 2);
+    assert_width!("#\u{FE0E}\u{FE0F}A", 2, 2);
+
+    // Adjacent single variation selectors still apply before a ligature-capable char.
+    assert_width!("⌚\u{FE0E}\u{1780}", 2, 3);
+    assert_width!("’\u{FE01}\u{1780}", 3, 3);
+    assert_width!("#\u{FE0F}\u{1780}", 3, 3);
+
+    // Ligature transparency is still preserved across stacked variation selectors.
+    assert_width!("\u{17D2}\u{FE01}\u{FE0E}\u{1780}", 0, 0);
+}
+
+#[test]
 fn test_control_line_break() {
     assert_width!('\u{2028}', Some(1), Some(1));
     assert_width!('\u{2029}', Some(1), Some(1));

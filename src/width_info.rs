@@ -41,10 +41,10 @@ impl WidthInfo {
             || (self.0 & 0b1001_0000_0000_0000) == 0b0001_0000_0000_0000
         {
             Self(
-                self.0
-                    | WidthInfo::VARIATION_SELECTOR_16.0
-                        & !WidthInfo::VARIATION_SELECTOR_15.0
-                        & !WidthInfo::VARIATION_SELECTOR_1_2_OR_3.0,
+                (self.0
+                    & !WidthInfo::VARIATION_SELECTOR_15.0
+                    & !WidthInfo::VARIATION_SELECTOR_1_2_OR_3.0)
+                    | WidthInfo::VARIATION_SELECTOR_16.0,
             )
         } else {
             Self::VARIATION_SELECTOR_16
@@ -69,10 +69,10 @@ impl WidthInfo {
     pub(crate) fn set_text_presentation(self) -> Self {
         if (self.0 & LIGATURE_TRANSPARENT_MASK) == LIGATURE_TRANSPARENT_MASK {
             Self(
-                self.0
-                    | WidthInfo::VARIATION_SELECTOR_15.0
-                        & !WidthInfo::VARIATION_SELECTOR_16.0
-                        & !WidthInfo::VARIATION_SELECTOR_1_2_OR_3.0,
+                (self.0
+                    & !WidthInfo::VARIATION_SELECTOR_16.0
+                    & !WidthInfo::VARIATION_SELECTOR_1_2_OR_3.0)
+                    | WidthInfo::VARIATION_SELECTOR_15.0,
             )
         } else {
             Self(WidthInfo::VARIATION_SELECTOR_15.0)
@@ -94,10 +94,10 @@ impl WidthInfo {
     pub(crate) fn set_vs1_2_3(self) -> Self {
         if (self.0 & LIGATURE_TRANSPARENT_MASK) == LIGATURE_TRANSPARENT_MASK {
             Self(
-                self.0
-                    | WidthInfo::VARIATION_SELECTOR_1_2_OR_3.0
-                        & !WidthInfo::VARIATION_SELECTOR_15.0
-                        & !WidthInfo::VARIATION_SELECTOR_16.0,
+                (self.0
+                    & !WidthInfo::VARIATION_SELECTOR_15.0
+                    & !WidthInfo::VARIATION_SELECTOR_16.0)
+                    | WidthInfo::VARIATION_SELECTOR_1_2_OR_3.0,
             )
         } else {
             Self(WidthInfo::VARIATION_SELECTOR_1_2_OR_3.0)
