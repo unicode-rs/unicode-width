@@ -1258,20 +1258,20 @@ def lookup_fns(
 /// `make_tables` function in `unicode.py`) you must ensure that this code reflects those changes.
 {cfg}#[inline]
 pub(crate) fn lookup_width{cjk_lo}(c: char) -> (u8, WidthInfo) {{
-    let cp = c as usize;
+    let cp = u32::from(c);
 
-    let t1_offset = WIDTH_ROOT{cjk_cap}.0[cp >> {TABLE_SPLITS[1]}];
+    let t1_offset = WIDTH_ROOT{cjk_cap}.0[(cp >> {TABLE_SPLITS[1]}) as usize];
 
     // Each sub-table in WIDTH_MIDDLE is 7 bits, and each stored entry is a byte,
     // so each sub-table is 128 bytes in size.
     // (Sub-tables are selected using the computed offset from the previous table.)
-    let t2_offset = WIDTH_MIDDLE.0[usize::from(t1_offset)][cp >> {TABLE_SPLITS[0]} & 0x{(2 ** (TABLE_SPLITS[1] - TABLE_SPLITS[0]) - 1):X}];
+    let t2_offset = WIDTH_MIDDLE.0[usize::from(t1_offset)][(cp >> {TABLE_SPLITS[0]} & 0x{(2 ** (TABLE_SPLITS[1] - TABLE_SPLITS[0]) - 1):X}) as usize];
 
     // Each sub-table in WIDTH_LEAVES is 6 bits, but each stored entry is 2 bits.
     // This is accomplished by packing four stored entries into one byte.
     // So each sub-table is 2**(7-2) == 32 bytes in size.
     // Since this is the last table, each entry represents an encoded width.
-    let packed_widths = WIDTH_LEAVES.0[usize::from(t2_offset)][cp >> 2 & 0x{(2 ** (TABLE_SPLITS[0] - 2) - 1):X}];
+    let packed_widths = WIDTH_LEAVES.0[usize::from(t2_offset)][(cp >> 2 & 0x{(2 ** (TABLE_SPLITS[0] - 2) - 1):X}) as usize];
 
     // Extract the packed width
     let width = packed_widths >> (2 * (cp & 0b11)) & 0b11;
