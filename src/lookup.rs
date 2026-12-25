@@ -86,7 +86,10 @@ pub(crate) fn width_in_generic<const IS_CJK: bool>(
 ) -> (i8, WidthInfo) {
     if next_info.is_emoji_presentation() {
         if starts_emoji_presentation_seq(c) {
-            let width = if next_info.is_zwj_emoji_presentation() {
+            let width = if next_info == WidthInfo::VS16_ZWJ_EMOJI_PRESENTATION
+                || (next_info == WidthInfo::VS16_KEYCAP_ZWJ_EMOJI_PRESENTATION
+                    && matches!(c, '0'..='9' | '#' | '*'))
+            {
                 0
             } else {
                 2
@@ -238,12 +241,6 @@ pub(crate) fn width_in_generic<const IS_CJK: bool>(
                 ) => return (0, WidthInfo::ZWJ_EMOJI_PRESENTATION),
                 (WidthInfo::ZWJ_EMOJI_PRESENTATION, '\u{20E3}') => {
                     return (0, WidthInfo::KEYCAP_ZWJ_EMOJI_PRESENTATION);
-                }
-                (WidthInfo::VS16_ZWJ_EMOJI_PRESENTATION, _) if starts_emoji_presentation_seq(c) => {
-                    return (0, WidthInfo::EMOJI_PRESENTATION)
-                }
-                (WidthInfo::VS16_KEYCAP_ZWJ_EMOJI_PRESENTATION, '0'..='9' | '#' | '*') => {
-                    return (0, WidthInfo::EMOJI_PRESENTATION)
                 }
                 (WidthInfo::ZWJ_EMOJI_PRESENTATION, '\u{1F1E6}'..='\u{1F1FF}') => {
                     return (1, WidthInfo::REGIONAL_INDICATOR_ZWJ_PRESENTATION);

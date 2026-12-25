@@ -35,10 +35,6 @@ impl WidthInfo {
         (self.0 & WidthInfo::VARIATION_SELECTOR_16.0) == WidthInfo::VARIATION_SELECTOR_16.0
     }
 
-    pub(crate) fn is_zwj_emoji_presentation(self) -> bool {
-        (self.0 & 0b1011_0000_0000_0000) == 0b1001_0000_0000_0000
-    }
-
     /// Set top bit
     pub(crate) fn set_emoji_presentation(self) -> Self {
         if (self.0 & LIGATURE_TRANSPARENT_MASK) == LIGATURE_TRANSPARENT_MASK

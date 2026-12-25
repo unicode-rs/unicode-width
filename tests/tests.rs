@@ -583,6 +583,17 @@ fn test_emoji_zwj() {
         3,
         3,
     );
+
+    assert_width!("⌚\u{FE0F}\u{20E3}\u{200D}😀", 4, 4);
+    assert_width!(
+        "⌚\u{FE0F}\u{20E3}\u{200D}⌚\u{FE0F}\u{20E3}\u{200D}😀",
+        6,
+        6
+    );
+    assert_width!("😀\u{200D}⌚\u{FE0F}\u{20E3}\u{200D}😀", 4, 4);
+    assert_width!("1\u{FE0F}\u{20E3}\u{200D}😀", 2, 2);
+    assert_width!("#\u{FE0F}\u{20E3}\u{200D}😀", 2, 2);
+    assert_width!("a\u{FE0F}\u{20E3}\u{200D}😀", 3, 3);
 }
 
 #[test]
