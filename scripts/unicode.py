@@ -509,7 +509,7 @@ def load_east_asian_widths() -> list[EastAsianWidth]:
 
     # Canonical equivalence for symbols with stroke
     with fetch_open("UnicodeData.txt") as udata:
-        single = re.compile(r"([0-9A-Z]+);.*?;.*?;.*?;.*?;([0-9A-Z]+) 0338;")
+        single = re.compile(r"^([0-9A-F]+);[^;]*;[^;]*;[^;]*;[^;]*;([0-9A-F]+) 0338;")
         for line in udata.readlines():
             if match := single.match(line):
                 composed = int(match.group(1), 16)
@@ -792,7 +792,7 @@ def load_solidus_transparent(
     # Recursive decompositions
     while True:
         with fetch_open("UnicodeData.txt") as udata:
-            single = re.compile(r"([0-9A-Z]+);.*?;.*?;.*?;.*?;([0-9A-F ]+);")
+            single = re.compile(r"^([0-9A-F]+);[^;]*;[^;]*;[^;]*;[^;]*;([0-9A-F ]+);")
             for line in udata.readlines():
                 if match := single.match(line):
                     composed = int(match.group(1), 16)

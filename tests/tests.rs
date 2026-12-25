@@ -180,6 +180,20 @@ fn test_solidus_overlay() {
     assert_width!("\u{06B8}\u{FE0F}\u{338}\u{0627}", 1, 1);
 
     assert_width!("=\u{338}\u{0627}", 2, 3);
+
+    for numeral in [
+        '\u{1011B}',
+        '\u{1016B}',
+        '\u{102F5}',
+        '\u{109D4}',
+        '\u{10E74}',
+        '\u{1EC85}',
+        '\u{1ED15}',
+    ] {
+        for base in ['<', '=', '>'] {
+            assert_width!(format!("{base}{numeral}\u{338}"), 2, 2);
+        }
+    }
 }
 
 #[test]
