@@ -78,6 +78,12 @@ fn unicode_12() {
 }
 
 #[test]
+fn test_non_bmp_plane_lookup() {
+    assert_width!('\u{20300}', Some(2), Some(2));
+    assert_width!("\u{20300}\u{20300}\u{20300}\u{20300}", 8, 8);
+}
+
+#[test]
 fn test_default_ignorable() {
     assert_width!('\u{1160}', Some(0), Some(0));
     assert_width!('\u{3164}', Some(0), Some(0));

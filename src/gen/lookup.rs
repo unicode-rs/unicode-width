@@ -22,20 +22,20 @@ use crate::width_info::WidthInfo;
 /// `make_tables` function in `unicode.py`) you must ensure that this code reflects those changes.
 #[inline]
 pub(crate) fn lookup_width(c: char) -> (u8, WidthInfo) {
-    let cp = c as usize;
+    let cp = u32::from(c);
 
-    let t1_offset = WIDTH_ROOT.0[cp >> 13];
+    let t1_offset = WIDTH_ROOT.0[(cp >> 13) as usize];
 
     // Each sub-table in WIDTH_MIDDLE is 7 bits, and each stored entry is a byte,
     // so each sub-table is 128 bytes in size.
     // (Sub-tables are selected using the computed offset from the previous table.)
-    let t2_offset = WIDTH_MIDDLE.0[usize::from(t1_offset)][cp >> 7 & 0x3F];
+    let t2_offset = WIDTH_MIDDLE.0[usize::from(t1_offset)][(cp >> 7 & 0x3F) as usize];
 
     // Each sub-table in WIDTH_LEAVES is 6 bits, but each stored entry is 2 bits.
     // This is accomplished by packing four stored entries into one byte.
     // So each sub-table is 2**(7-2) == 32 bytes in size.
     // Since this is the last table, each entry represents an encoded width.
-    let packed_widths = WIDTH_LEAVES.0[usize::from(t2_offset)][cp >> 2 & 0x1F];
+    let packed_widths = WIDTH_LEAVES.0[usize::from(t2_offset)][(cp >> 2 & 0x1F) as usize];
 
     // Extract the packed width
     let width = packed_widths >> (2 * (cp & 0b11)) & 0b11;
@@ -75,20 +75,20 @@ pub(crate) fn lookup_width(c: char) -> (u8, WidthInfo) {
 #[cfg(feature = "cjk")]
 #[inline]
 pub(crate) fn lookup_width_cjk(c: char) -> (u8, WidthInfo) {
-    let cp = c as usize;
+    let cp = u32::from(c);
 
-    let t1_offset = WIDTH_ROOT_CJK.0[cp >> 13];
+    let t1_offset = WIDTH_ROOT_CJK.0[(cp >> 13) as usize];
 
     // Each sub-table in WIDTH_MIDDLE is 7 bits, and each stored entry is a byte,
     // so each sub-table is 128 bytes in size.
     // (Sub-tables are selected using the computed offset from the previous table.)
-    let t2_offset = WIDTH_MIDDLE.0[usize::from(t1_offset)][cp >> 7 & 0x3F];
+    let t2_offset = WIDTH_MIDDLE.0[usize::from(t1_offset)][(cp >> 7 & 0x3F) as usize];
 
     // Each sub-table in WIDTH_LEAVES is 6 bits, but each stored entry is 2 bits.
     // This is accomplished by packing four stored entries into one byte.
     // So each sub-table is 2**(7-2) == 32 bytes in size.
     // Since this is the last table, each entry represents an encoded width.
-    let packed_widths = WIDTH_LEAVES.0[usize::from(t2_offset)][cp >> 2 & 0x1F];
+    let packed_widths = WIDTH_LEAVES.0[usize::from(t2_offset)][(cp >> 2 & 0x1F) as usize];
 
     // Extract the packed width
     let width = packed_widths >> (2 * (cp & 0b11)) & 0b11;
