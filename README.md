@@ -56,6 +56,14 @@ to your `Cargo.toml`:
 unicode-width = "0.2"
 ```
 
+The default `cjk` feature enables the `width_cjk` methods. If you only need
+non-CJK width calculations, you can omit this feature to reduce static data:
+
+```toml
+[dependencies]
+unicode-width = { version = "0.2", default-features = false }
+```
+
 
 ## Changelog
 
