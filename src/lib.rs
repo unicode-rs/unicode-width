@@ -35,8 +35,8 @@
 //! more suited to CJK contexts. The flag also unseals the
 //! [`UnicodeWidthChar`] and [`UnicodeWidthStr`] traits.
 //!
-//! Disabling the flag (with `no_default_features` in `Cargo.toml`)
-//! will reduce the amount of static data needed by the crate.
+//! Disabling the flag (with `default-features = false` in your dependency
+//! declaration in `Cargo.toml`) will reduce the amount of static data needed by the crate.
 //!
 //! ```rust
 //! use unicode_width::UnicodeWidthStr;
