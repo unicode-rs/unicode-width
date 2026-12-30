@@ -101,10 +101,11 @@ pub(crate) fn width_in_generic<const IS_CJK: bool>(
     }
 
     if IS_CJK
-        && (matches!(
-            next_info,
+        && matches!(c, '<' | '=' | '>')
+        && matches!(
+            next_info.unset_vs1_2_3(),
             WidthInfo::COMBINING_LONG_SOLIDUS_OVERLAY | WidthInfo::SOLIDUS_OVERLAY_ALEF
-        ) && matches!(c, '<' | '=' | '>'))
+        )
     {
         return (2, WidthInfo::DEFAULT);
     }
@@ -167,8 +168,20 @@ pub(crate) fn width_in_generic<const IS_CJK: bool>(
                         WidthInfo::COMBINING_LONG_SOLIDUS_OVERLAY,
                     );
                 }
-                (WidthInfo::JOINING_GROUP_ALEF, '\u{0338}') if IS_CJK => {
+                (WidthInfo::JOINING_GROUP_ALEF | WidthInfo::SOLIDUS_OVERLAY_ALEF, '\u{0338}')
+                    if IS_CJK =>
+                {
                     return (0, WidthInfo::SOLIDUS_OVERLAY_ALEF);
+                }
+                #[cfg(feature = "cjk")]
+                (WidthInfo::SOLIDUS_OVERLAY_ALEF, _) if IS_CJK && is_solidus_transparent(c) => {
+                    if is_transparent_zero_width(c) {
+                        return (0, WidthInfo::SOLIDUS_OVERLAY_ALEF);
+                    }
+                    return (
+                        lookup_width_generic::<IS_CJK>(c).0 as i8,
+                        WidthInfo::COMBINING_LONG_SOLIDUS_OVERLAY,
+                    );
                 }
                 // Arabic Lam-Alef ligature
                 (WidthInfo::JOINING_GROUP_ALEF, _) if is_joining_group_lam(c) => {
@@ -177,7 +190,9 @@ pub(crate) fn width_in_generic<const IS_CJK: bool>(
                 (WidthInfo::SOLIDUS_OVERLAY_ALEF, _) if IS_CJK && is_joining_group_lam(c) => {
                     return (0, WidthInfo::DEFAULT)
                 }
-                (WidthInfo::JOINING_GROUP_ALEF, _) if is_transparent_zero_width(c) => {
+                (WidthInfo::JOINING_GROUP_ALEF | WidthInfo::SOLIDUS_OVERLAY_ALEF, _)
+                    if is_transparent_zero_width(c) =>
+                {
                     return (0, WidthInfo::JOINING_GROUP_ALEF);
                 }
 

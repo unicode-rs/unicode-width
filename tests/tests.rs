@@ -180,6 +180,29 @@ fn test_solidus_overlay() {
     assert_width!("\u{06B8}\u{FE0F}\u{338}\u{0627}", 1, 1);
 
     assert_width!("=\u{338}\u{0627}", 2, 3);
+    // VS1/VS3 are default-ignorable combining marks and should not block solidus overlay.
+    assert_width!("=\u{FE00}\u{338}", 1, 2);
+    assert_width!("=\u{FE02}\u{338}", 1, 2);
+    assert_width!("=\u{FE00}\u{338}\u{0627}", 2, 3);
+    assert_width!("=\u{FE02}\u{338}\u{0627}", 2, 3);
+
+    // Combining marks before U+0338 + Alef must preserve canonical equivalence and Lam-Alef ligatures.
+    // U+0301 (CCC=230, Joining_Type=T): both solidus-transparent and Arabic-transparent.
+    assert_width!("=\u{301}\u{338}\u{0627}", 2, 3);
+    assert_width!("=\u{338}\u{301}\u{0627}", 2, 3);
+    assert_width!("\u{2260}\u{301}\u{0627}", 2, 3);
+    assert_width!("\u{0644}\u{301}\u{338}\u{0627}", 1, 1);
+    assert_width!("\u{0644}\u{338}\u{301}\u{0627}", 1, 1);
+    // Repeated U+0338 before Alef preserves both solidus overlay and Lam-Alef.
+    assert_width!("=\u{338}\u{338}\u{0627}", 2, 3);
+    assert_width!("\u{0644}\u{338}\u{338}\u{0627}", 1, 1);
+    // U+302E (CCC=224, Joining_Type!=T): solidus-transparent, breaks Lam-Alef.
+    assert_width!("=\u{302E}\u{338}\u{0627}", 2, 3);
+    assert_width!("\u{2260}\u{302E}\u{0627}", 2, 3);
+    assert_width!("\u{0644}\u{302E}\u{338}\u{0627}", 2, 2);
+    // U+0334 (CCC=1, Joining_Type=T): breaks solidus overlay, preserves Lam-Alef.
+    assert_width!("=\u{334}\u{338}\u{0627}", 2, 2);
+    assert_width!("\u{0644}\u{334}\u{338}\u{0627}", 1, 1);
 
     for numeral in [
         '\u{1011B}',
