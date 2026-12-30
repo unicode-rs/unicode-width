@@ -190,9 +190,10 @@ pub(crate) fn width_in_generic<const IS_CJK: bool>(
                 (WidthInfo::SOLIDUS_OVERLAY_ALEF, _) if IS_CJK && is_joining_group_lam(c) => {
                     return (0, WidthInfo::DEFAULT)
                 }
-                (WidthInfo::JOINING_GROUP_ALEF | WidthInfo::SOLIDUS_OVERLAY_ALEF, _)
-                    if is_transparent_zero_width(c) =>
-                {
+                (WidthInfo::JOINING_GROUP_ALEF, _) if is_transparent_zero_width(c) => {
+                    return (0, WidthInfo::JOINING_GROUP_ALEF);
+                }
+                (WidthInfo::SOLIDUS_OVERLAY_ALEF, _) if IS_CJK && is_transparent_zero_width(c) => {
                     return (0, WidthInfo::JOINING_GROUP_ALEF);
                 }
 
